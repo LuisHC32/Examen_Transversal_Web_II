@@ -9,6 +9,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -17,6 +19,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.laminas.dto.response.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
@@ -97,6 +100,23 @@ public class ApiExceptionHandler {
 	@ExceptionHandler(UnsupportedPhotoException.class)
 	public ResponseEntity<ErrorResponse> handleMedia(UnsupportedPhotoException exception, HttpServletRequest request) {
 		return respond(HttpStatus.UNSUPPORTED_MEDIA_TYPE, exception.getMessage(), request, List.of());
+	}
+
+	@ExceptionHandler(NoResourceFoundException.class)
+	public ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException exception, HttpServletRequest request) {
+		return respond(HttpStatus.NOT_FOUND, "No existe el recurso solicitado", request, List.of());
+	}
+
+	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+	public ResponseEntity<ErrorResponse> handleMethod(HttpRequestMethodNotSupportedException exception,
+			HttpServletRequest request) {
+		return respond(HttpStatus.METHOD_NOT_ALLOWED, "El método HTTP no está permitido", request, List.of());
+	}
+
+	@ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+	public ResponseEntity<ErrorResponse> handleUnsupportedMedia(HttpMediaTypeNotSupportedException exception,
+			HttpServletRequest request) {
+		return respond(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "El tipo de contenido no está soportado", request, List.of());
 	}
 
 	@ExceptionHandler(Exception.class)

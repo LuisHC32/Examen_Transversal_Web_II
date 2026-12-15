@@ -86,10 +86,11 @@ Error uniforme:
 |---|---:|
 | Operación válida | 200, 201 o 204 |
 | Dato inválido, JSON mal formado, enum inválido, número fuera de rango, cantidad negativa o mayor que 999, total de láminas mayor que 10.000, tipo incoherente, parte `file` ausente, filtro inválido | 400 |
-| Álbum, lámina o foto inexistente | 404 |
+| Álbum, lámina, foto o ruta inexistente | 404 |
+| Método HTTP no permitido | 405 |
 | Nombre de álbum repetido, número de lámina repetido, total por debajo del mayor número, tipo de álbum incompatible | 409 |
 | Foto de más de 5 MB | 413 |
-| Foto que no es JPG ni PNG | 415 |
+| Foto que no es JPG ni PNG, o `Content-Type` no soportado | 415 |
 | Error inesperado, sin detalles internos | 500 |
 
 Un listado vacío responde 200 con una lista vacía, no 404.

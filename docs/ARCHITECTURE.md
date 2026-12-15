@@ -422,11 +422,12 @@ Error `400` de validación:
 |---|---:|
 | Solicitud válida | `200 OK`, `201 Created` o `204 No Content`, según la operación. |
 | JSON mal formado, tipo o enum inválido, campo obligatorio ausente, fecha futura, número fuera de rango, cantidad negativa o mayor que 999, total de láminas mayor que 10.000, tipo de lámina incoherente con el álbum, parte `file` ausente, filtro inválido | `400 Bad Request`. |
-| Álbum, lámina, foto o auditoría de un recurso inexistente | `404 Not Found`. |
+| Álbum, lámina, foto o ruta inexistente | `404 Not Found`. |
+| Método HTTP no permitido para esa ruta | `405 Method Not Allowed`. |
 | Nombre de álbum duplicado, número de lámina duplicado en el álbum, reducir `totalStickers` por debajo del mayor número, cambiar el tipo del álbum con láminas incompatibles, restricción de base de datos | `409 Conflict`. |
 | Foto mayor a 5 MB | `413 Payload Too Large`. |
-| Foto que no es JPG ni PNG | `415 Unsupported Media Type`. |
-| Error inesperado | `500 Internal Server Error`, sin detalles internos. |
+| Foto que no es JPG ni PNG, o `Content-Type` no soportado | `415 Unsupported Media Type`. |
+| Error inesperado | `500 Internal Server Error`, sin detalles internos. El `500` no cubre una ruta inexistente, un método no permitido, un `Content-Type` incorrecto ni un JSON mal formado. |
 
 Criterio: `400` cuando los datos son inválidos por sí mismos o frente a los parámetros del álbum (rango, tipo); `409` cuando chocan con registros existentes. Todos los errores usan `ErrorResponse` con mensajes en español y sin información sensible ni excepciones de infraestructura. Un `GET` de listado que no encuentra elementos devuelve `200` con lista vacía, no `404`.
 
@@ -456,7 +457,7 @@ Ambos listados se calculan en el service; el controller solo transforma la respu
 2. **Service (reglas con consulta):** nombre de álbum único; número en rango del álbum; número único por álbum; coherencia de tipo (RN-007); no reducir `totalStickers` bajo el mayor número (RN-008); no cambiar el tipo del álbum a uno incompatible (RN-009); archivo de foto válido (RN-015); filtros de auditoría coherentes.
 3. **MySQL:** claves foráneas, nulabilidad, `name` único y `(album_id, number)` único.
 
-Las excepciones de dominio (`NotFoundException`, `ConflictException`, `BusinessRuleException`) y las de framework (`MethodArgumentNotValidException`, `HttpMessageNotReadableException`, `MaxUploadSizeExceededException`, `DataIntegrityViolationException`, entre otras) se traducen en `ApiExceptionHandler` (`@RestControllerAdvice`).
+Las excepciones de dominio (`NotFoundException`, `ConflictException`, `BusinessRuleException`) y las de framework (`MethodArgumentNotValidException`, `HttpMessageNotReadableException`, `NoResourceFoundException`, `HttpRequestMethodNotSupportedException`, `HttpMediaTypeNotSupportedException`, `MaxUploadSizeExceededException`, `DataIntegrityViolationException`, entre otras) se traducen en `ApiExceptionHandler` (`@RestControllerAdvice`). El manejador de `Exception` queda solo para fallos no previstos.
 
 ## 11. Auditoría
 
