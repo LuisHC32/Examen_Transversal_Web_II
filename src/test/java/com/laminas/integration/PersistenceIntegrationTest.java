@@ -38,14 +38,14 @@ class PersistenceIntegrationTest {
 					.isInstanceOf(DataIntegrityViolationException.class);
 			assertThat(stickers.findByAlbumIdOrderByNumberAsc(album.getId())).hasSize(1);
 
-			albums.delete(album);
+			albums.deleteById(album.getId());
 			albums.flush();
 			assertThat(albums.findById(album.getId())).isEmpty();
 			assertThat(stickers.findByAlbumIdOrderByNumberAsc(album.getId())).isEmpty();
 		}
 		finally {
 			if (albums.existsById(album.getId())) {
-				albums.delete(album);
+				albums.deleteById(album.getId());
 			}
 		}
 	}
@@ -65,7 +65,7 @@ class PersistenceIntegrationTest {
 		sticker.setName("Lámina " + number);
 		sticker.setType(StickerType.NORMAL);
 		sticker.setQuantity(1);
-		album.addSticker(sticker);
+		sticker.setAlbum(album);
 		return sticker;
 	}
 }
