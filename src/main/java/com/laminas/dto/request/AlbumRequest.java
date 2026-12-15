@@ -3,6 +3,7 @@ package com.laminas.dto.request;
 import java.time.LocalDate;
 
 import com.laminas.entity.AlbumStickerType;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
@@ -27,5 +28,6 @@ public record AlbumRequest(
 		AlbumStickerType stickerType,
 		@NotNull(message = "es obligatorio")
 		@Positive(message = "debe ser mayor que 0")
+		@Max(value = 10000, message = "no puede superar 10000")
 		Integer totalStickers) {
 }

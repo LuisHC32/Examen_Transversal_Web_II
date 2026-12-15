@@ -111,7 +111,7 @@ Crea un álbum. `201 Created` y cabecera `Location`.
 }
 ```
 
-`name` es obligatorio, único sin distinguir mayúsculas y de hasta 150 caracteres. `description` hasta 500. `coverImageUrl` hasta 255. `releaseDate` obligatoria y no futura. `stickerType`: `NORMAL`, `SHINY`, `SPECIAL` o `MIXED`. `totalStickers` mayor que 0. `description` y `coverImageUrl` son opcionales.
+`name` es obligatorio, único sin distinguir mayúsculas y de hasta 150 caracteres. `description` hasta 500. `coverImageUrl` hasta 255. `releaseDate` obligatoria y no futura. `stickerType`: `NORMAL`, `SHINY`, `SPECIAL` o `MIXED`. `totalStickers` es mayor que 0 y no supera 10.000. `description` y `coverImageUrl` son opcionales.
 
 Respuesta: `id`, `name`, `description`, `coverImageUrl`, `releaseDate`, `stickerType`, `totalStickers`, `createdAt`, `updatedAt`.
 

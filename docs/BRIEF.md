@@ -112,7 +112,7 @@ No se agregan requisitos de disponibilidad, escalabilidad, rendimiento empresari
 |---|---|
 | **RN-001** | El nombre del álbum es obligatorio y único (sin distinguir mayúsculas). |
 | **RN-002** | La fecha de lanzamiento del álbum no puede ser futura. |
-| **RN-003** | El total de láminas del álbum debe ser mayor que 0. |
+| **RN-003** | El total de láminas del álbum debe ser mayor que 0 y no puede superar 10.000. Por encima de ese tope, el listado de faltantes recorrería números suficientes para agotar la memoria. |
 | **RN-004** | El número de una lámina debe estar entre 1 y el total de láminas de su álbum. |
 | **RN-005** | No pueden existir dos láminas con el mismo número en el mismo álbum. |
 | **RN-006** | La cantidad de una lámina no puede ser negativa; una lámina con cantidad 0 está registrada pero cuenta como faltante. |

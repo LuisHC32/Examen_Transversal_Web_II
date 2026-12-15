@@ -276,7 +276,7 @@ Filtros opcionales (query params): `entityName` (`Album` o `Sticker`), `entityId
 
 | DTO | Campos | Validación (Jakarta) |
 |---|---|---|
-| `AlbumRequest` (POST y PUT) | `name`, `description`, `coverImageUrl`, `releaseDate`, `stickerType`, `totalStickers`. | `name` `@NotBlank` `@Size(max=150)`; `description` `@Size(max=500)`; `coverImageUrl` `@Size(max=255)`; `releaseDate` `@NotNull` `@PastOrPresent`; `stickerType` `@NotNull`; `totalStickers` `@NotNull` `@Positive`. |
+| `AlbumRequest` (POST y PUT) | `name`, `description`, `coverImageUrl`, `releaseDate`, `stickerType`, `totalStickers`. | `name` `@NotBlank` `@Size(max=150)`; `description` `@Size(max=500)`; `coverImageUrl` `@Size(max=255)`; `releaseDate` `@NotNull` `@PastOrPresent`; `stickerType` `@NotNull`; `totalStickers` `@NotNull` `@Positive` `@Max(10000)` (RN-003). |
 | `StickerRequest` (POST y PUT) | `number`, `name`, `type`, `quantity`. | `number` `@NotNull` `@Positive`; `name` `@NotBlank` `@Size(max=150)`; `type` `@NotNull`; `quantity` opcional, `@PositiveOrZero` (por defecto 0 en POST; en PUT, si falta, se mantiene el valor actual). |
 | `StickerBatchRequest` | `stickers`: lista de `StickerBatchItem`. | `@NotEmpty` y `@Size(max=500)`. |
 | `StickerBatchItem` | `number`, `name` (opcional), `type` (opcional), `quantity` (opcional, por defecto 1). | Sin anotaciones de campo: cada elemento se valida en el service para poder rechazarlo con motivo (RN-011). |
@@ -442,7 +442,7 @@ Criterio: `400` cuando los datos son inválidos por sí mismos o frente a los pa
 
 ### Faltantes (`missing`)
 
-Genera los números de 1 a `totalStickers`, descarta los que tienen una lámina con `quantity ≥ 1` y devuelve el resto en orden, con el nombre cuando la lámina está registrada con cantidad 0 (RN-013).
+Genera los números de 1 a `totalStickers`, descarta los que tienen una lámina con `quantity ≥ 1` y devuelve el resto en orden, con el nombre cuando la lámina está registrada con cantidad 0 (RN-013). `totalStickers` no supera 10.000 (RN-003): el recorrido queda acotado y no puede reservar una lista del tamaño de `Integer.MAX_VALUE`.
 
 ### Repetidas (`duplicates`)
 
