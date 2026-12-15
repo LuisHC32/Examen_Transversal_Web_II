@@ -32,7 +32,7 @@ Documentos de referencia:
 - Auditoría: MySQL, `changes` JSON con `field`, `before` y `after`, desde los services y en la misma transacción; actor por header opcional `X-User` (por defecto `system`); consultable por API.
 - Eliminación física; la auditoría permanece. Eliminar un álbum audita un `DELETE` por lámina y uno por el álbum.
 - Fotos en disco local (`uploads/`), JPG o PNG, máximo 5 MB, solo el nombre del archivo en la base.
-- Pruebas: unitarias (Mockito), MVC (MockMvc) e integración con MySQL condicionada por variables de entorno; Postman con la matriz T-01 a T-47 y una captura por caso.
+- Pruebas: unitarias (Mockito), MVC (MockMvc) e integración con MySQL condicionada por variables de entorno; Postman con la matriz T-01 a T-53 y una captura por caso. Los nombres de álbum de la colección llevan el sufijo `runId`.
 - Código y nombres técnicos en inglés; documentación, Javadoc y mensajes de error de la API en español.
 
 ## Decisiones tomadas al implementar
@@ -42,16 +42,25 @@ Documentos de referencia:
 - `HttpStatus.PAYLOAD_TOO_LARGE` está deprecado en Spring Framework 7. El estado HTTP es `413` (`CONTENT_TOO_LARGE`) y el campo `error` sigue diciendo `Payload Too Large`, como fija `ARCHITECTURE.md`.
 - La colección Postman ejecuta `T-11` después de `T-12` a `T-29`. El plan lista `T-11` antes, pero borrar el álbum A en ese punto deja sin datos las pruebas de láminas. Los identificadores de la matriz no cambian.
 - `T-46` no es una petición HTTP: la cubre `AuditRollbackIntegrationTest`.
+- `Album.totalStickers` no supera 10.000 (`@Max` en `AlbumRequest`, RN-003). Por encima de eso, el listado de faltantes reservaría una lista enorme.
+- `Sticker.quantity` no supera 999. En el alta y la actualización lo corta `@Max`. En el lote, `StickerBatchItem` declara el mismo `@Max`, pero la lista no se valida en cascada: `StickerCollectionService` suma con `Math.addExact` y, si el total pasaría de 999 o el entero desbordara, rechaza solo ese elemento. `BusinessRuleException` sigue respondiendo 400 si nadie la captura.
+- `HttpMessageNotReadableException` ya respondía 400. Se agregaron manejadores para ruta inexistente (404), método no permitido (405) y `Content-Type` no soportado (415). El `Exception` genérico queda para fallos imprevistos.
+- La atomicidad del lote se prueba espiando `AuditService`, no `StickerRepository`: el repositorio es una interfaz y `callRealMethod()` no puede ejecutar un método abstracto.
+- `mvnw` queda con bit de ejecución en el índice de Git (`100755`).
 
 ## Estado
 
-Etapas 1 a 7 implementadas en código. Etapa 8 parcial (README, Javadoc y colección Postman). Sin capturas ni informe.
+Etapas 1 a 7 implementadas en código. Etapa 8 parcial: README, Javadoc y colección Postman están; faltan el informe y las capturas.
 
-`mvnw test` el 2026-12-15: 54 pruebas, 49 pasaron, 5 omitidas. Omitidas por variables de entorno ausentes: `LaminasApplicationTests`, `PersistenceIntegrationTest`, `AuditRollbackIntegrationTest`, `BatchIntegrationTest` y `AuditQueryIntegrationTest`. En esa ejecución no había MySQL en el `PATH` ni `DB_URL` / `DB_USERNAME` / `DB_PASSWORD`, así que no se verificó el arranque ni las tablas.
+`./mvnw test` el 2026-12-15, sin `DB_URL`, `DB_USERNAME` ni `DB_PASSWORD`: BUILD SUCCESS. 60 pruebas, 55 pasaron, 0 fallos, 5 omitidas. Omitidas: `LaminasApplicationTests`, `PersistenceIntegrationTest`, `AuditRollbackIntegrationTest`, `BatchIntegrationTest` y `AuditQueryIntegrationTest`.
+
+La misma orden, con las tres variables apuntando a MySQL local 8.0.46 (base `laminas`): 60 pruebas, 60 pasaron, 0 fallos, 0 omitidas. Los informes de Surefire de esa ejecución están en cero fallos para las diecisiete clases, incluidas las cinco de integración.
+
+La aplicación arrancó con esas variables (Hikari conectado, Tomcat en el puerto 8080). Newman 6.2.3, que no estaba en el PATH y se ejecutó aparte del proyecto, corrió `postman/Laminas.postman_collection.json`: 65 solicitudes, 95 aserciones, 0 fallos. `T-28` adjuntó un archivo local de más de 5 MB que no se versiona. No hay capturas en `docs/evidencia/`.
 
 ## Próximo paso
 
-Definir `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`, crear la base `laminas` y comprobar `mvnw spring-boot:run` y `mvnw test` sin omisiones. Después ejecutar `postman/Laminas.postman_collection.json` en orden y guardar las capturas `T-01` a `T-47` en `docs/evidencia/`.
+Guardar las capturas `T-01` a `T-53` en `docs/evidencia/` y escribir el informe de la sección 13 del plan. La colección ya puede repetirse sobre una base con datos gracias a `runId`.
 
 ## Dudas abiertas (supuesto por defecto)
 

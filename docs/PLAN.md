@@ -12,7 +12,7 @@ Este plan organiza la implementación incremental de Laminas. El detalle de requ
 
 ### Estado real
 
-El código de las etapas 1 a 7 está en el repositorio. `mvnw test` se ejecutó con 54 pruebas: 49 pasaron y 5 quedaron omitidas porque `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` no estaban definidas. Esas cinco son el contexto de Spring, la persistencia, el rollback de la auditoría, la atomicidad del lote y la consulta de auditoría. No se arrancó la aplicación contra MySQL, no se ejecutó la colección Postman y no hay capturas en `docs/evidencia/`. La etapa 8 está a medias: README, Javadoc y colección Postman sí; informe y capturas no. Las casillas de verificación que dependen de MySQL o de capturas siguen abiertas.
+El código de las etapas 1 a 7 está en el repositorio, con el tope de 10.000 láminas por álbum (RN-003), el tope de 999 copias (RN-006 y RN-012) y los códigos 404, 405 y 415 de cliente. El 2026-12-15, `./mvnw test` sin `DB_URL`, `DB_USERNAME` ni `DB_PASSWORD` terminó en BUILD SUCCESS: 60 pruebas, 55 pasaron, 0 fallos y 5 omitidas (contexto de Spring, persistencia, rollback de auditoría, atomicidad del lote y consulta de auditoría). Con las tres variables apuntando a MySQL local 8.0.46, las mismas 60 pruebas pasaron, 0 omitidas y 0 fallos, incluidas las cinco de integración. La aplicación arrancó con esas variables y Newman 6.2.3 ejecutó la colección: 65 solicitudes, 95 aserciones, 0 fallos. `T-28` usó un archivo local de más de 5 MB que no se versiona. No hay capturas en `docs/evidencia/` ni informe. La etapa 8 sigue a medias.
 
 ## 2. Reglas de ejecución del plan
 
@@ -221,7 +221,7 @@ Todas las decisiones que afectan datos o contrato están cerradas en la Etapa 0.
 ### Verificación y aceptación
 
 - [x] Pruebas unitarias con datos conocidos: lote con números repetidos, rechazos (fuera de rango, cantidad inválida, tipo incoherente), lote totalmente inválido, álbum sin láminas, lámina con cantidad 0 como faltante y cálculo `quantity − 1`.
-- [ ] Prueba de integración: un fallo a mitad del lote no deja cambios parciales.
+- [x] Prueba de integración: un fallo a mitad del lote no deja cambios parciales.
 - [ ] Escenarios Postman T-30 a T-37 con capturas y auditoría T-41.
 
 ### Evidencia para la rúbrica
@@ -340,14 +340,14 @@ Todos los requisitos de la matriz de trazabilidad de `ARCHITECTURE.md` sección 
 - [x] Agregar Javadoc a todas las clases públicas de `controller` y `service` y comentarios solo en la lógica no obvia (lote, faltantes, repetidas, auditoría).
 - [x] Exportar la colección Postman con las variables y aserciones, sin credenciales.
 - [ ] Ejecutar la colección completa en orden y capturar cada solicitud de la matriz.
-- [ ] Ejecutar `mvnw test` con las variables de MySQL definidas y conservar el resultado.
+- [x] Ejecutar `mvnw test` con las variables de MySQL definidas y conservar el resultado.
 - [ ] Revisar que no existen endpoints, dependencias ni archivos fuera del alcance.
 - [ ] Escribir el informe con la estructura de la sección 13.
-- [ ] Actualizar `PLAN.md` y `MEMORY.md` con el estado real.
+- [x] Actualizar `PLAN.md` y `MEMORY.md` con el estado real.
 
 ### Checklist de cierre
 
-- [ ] `mvnw test` pasa con integraciones incluidas (no omitidas).
+- [x] `mvnw test` pasa con integraciones incluidas (no omitidas).
 - [ ] La aplicación inicia desde cero con la configuración documentada.
 - [ ] La colección Postman completa pasa en una base limpia.
 - [ ] Cada fila T-01 a T-53 tiene captura o resultado automatizado.
