@@ -244,7 +244,7 @@ Todas las decisiones que afectan datos o contrato están cerradas en la Etapa 0.
 
 ### Matriz de pruebas Postman
 
-Orden de ejecución de la colección `postman/Laminas.postman_collection.json`, con variables `baseUrl`, `albumId`, `stickerId`, `albumBId` y `albumCId` guardadas por scripts. **Datos:** Álbum A «CRUD» (tipo `MIXED`, 20 láminas) para T-01 a T-29; Álbum B «Colección» (tipo `MIXED`, 20 láminas) para T-30 a T-36; Álbum C «Vacío» (tipo `MIXED`, 20 láminas posibles y ninguna registrada) para T-35 y T-37. Cada solicitud incluye aserciones `pm.test` de código y campos críticos.
+Orden de ejecución de la colección `postman/Laminas.postman_collection.json`, con variables `baseUrl`, `albumId`, `stickerId`, `albumBId`, `albumCId` y `runId` guardadas por scripts. **Datos:** Álbum A «CRUD» (tipo `MIXED`, 20 láminas) para T-01 a T-29; Álbum B «Colección» (tipo `MIXED`, 20 láminas) para T-30 a T-36; Álbum C «Vacío» (tipo `MIXED`, 20 láminas posibles y ninguna registrada) para T-35 y T-37. Cada nombre de álbum lleva el sufijo `runId` para poder repetir la colección sobre una base con datos. Cada solicitud incluye aserciones `pm.test` de código y campos críticos.
 
 #### Álbumes
 
@@ -313,6 +313,17 @@ Orden de ejecución de la colección `postman/Laminas.postman_collection.json`, 
 | T-46 | Rollback si falla la auditoría | prueba de integración automatizada | la operación principal no queda persistida | RF-014 |
 | T-47 | Formato de error uniforme | revisar los errores de T-02, T-07, T-04, T-28 y T-27 | todos con `timestamp`, `status`, `error`, `message` y `path` | RNF-007 |
 
+#### Límites y códigos de cliente
+
+| ID | Caso | Request | Esperado | Req. |
+|---|---|---|---|---|
+| T-48 | Total de láminas por encima de 10.000 | `POST /albums` con `totalStickers` 10001 | `400` y el detalle menciona el tope | RF-013 |
+| T-49 | Cantidad por encima de 999 | `POST /albums/{id}/stickers` con `quantity` 1000 | `400` y el detalle menciona el tope | RF-013 |
+| T-50 | Lote cuya suma supera 999 | `POST /albums/{id}/stickers/batch` con 600, 500 sobre el mismo número y un ítem válido | `200`: se crean las válidas y el ítem que se pasa queda en `rejections` con motivo | RF-010, RF-013 |
+| T-51 | Ruta inexistente | `GET /ruta-inexistente` | `404` con `ErrorResponse` | RNF-007 |
+| T-52 | Método no permitido | `PATCH /albums` | `405` con `ErrorResponse` | RNF-007 |
+| T-53 | Content-Type no soportado | `POST /albums` con `text/plain` | `415` con `ErrorResponse` | RNF-007 |
+
 ### Criterio de aceptación
 
 Todos los requisitos de la matriz de trazabilidad de `ARCHITECTURE.md` sección 15 tienen una prueba automatizada o un escenario Postman con captura. Un fallo bloquea la etapa de cierre hasta ser corregido o registrado como decisión explícita.
@@ -339,7 +350,7 @@ Todos los requisitos de la matriz de trazabilidad de `ARCHITECTURE.md` sección 
 - [ ] `mvnw test` pasa con integraciones incluidas (no omitidas).
 - [ ] La aplicación inicia desde cero con la configuración documentada.
 - [ ] La colección Postman completa pasa en una base limpia.
-- [ ] Cada fila T-01 a T-47 tiene captura o resultado automatizado.
+- [ ] Cada fila T-01 a T-53 tiene captura o resultado automatizado.
 - [ ] La base `laminas` contiene los datos y `audit_records` consistentes con las operaciones.
 - [ ] El README documenta todos los endpoints.
 - [ ] No hay credenciales ni `uploads/` en el repositorio.
@@ -368,7 +379,7 @@ El informe se entrega en el formato que pida el docente (no definido en el enunc
 | 5. API de álbumes y láminas | Descripción de cada endpoint con request y response. | Capturas T-01 a T-29. |
 | 6. Funcionalidades especiales | Lote, faltantes y repetidas con el conjunto de datos de la matriz. | Capturas T-30 a T-37. |
 | 7. Validaciones y auditoría (IL2) | Reglas, errores uniformes, auditoría con `changes` y transacciones. | Capturas T-02 a T-04, T-38 a T-47; filas de `audit_records`. |
-| 8. Pruebas | Pruebas automatizadas y Postman; matriz completa. | Resultado de `mvnw test`; capturas T-01 a T-47. |
+| 8. Pruebas | Pruebas automatizadas y Postman; matriz completa. | Resultado de `mvnw test`; capturas T-01 a T-53. |
 | 9. Conclusiones | Cumplimiento de la rúbrica y limitaciones. | — |
 | Anexos | Enlace al repositorio, variables de entorno (sin valores), README. | — |
 

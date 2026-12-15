@@ -66,6 +66,11 @@ class StickerControllerTest {
 
 		mvc.perform(post("/api/v1/albums/1/stickers").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"number\":5,\"name\":\"Uno\",\"type\":\"NORMAL\",\"quantity\":-1}")).andExpect(status().isBadRequest());
+		mvc.perform(post("/api/v1/albums/1/stickers").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"number\":5,\"name\":\"Uno\",\"type\":\"NORMAL\",\"quantity\":1000}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.status").value(400))
+				.andExpect(jsonPath("$.details[0]").value(org.hamcrest.Matchers.containsString("no puede superar 999")));
 		mvc.perform(post("/api/v1/albums/1/stickers").contentType(MediaType.APPLICATION_JSON).content(body()))
 				.andExpect(status().isConflict());
 		mvc.perform(get("/api/v1/stickers/99")).andExpect(status().isNotFound());

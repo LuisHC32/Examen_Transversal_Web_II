@@ -59,9 +59,9 @@ Las pruebas de integración y la de contexto se omiten si faltan `DB_URL`, `DB_U
 
 ## Colección Postman
 
-Importar `postman/Laminas.postman_collection.json`. La variable `baseUrl` es `http://localhost:8080/api/v1`.
+Importar `postman/Laminas.postman_collection.json`. La variable `baseUrl` es `http://localhost:8080/api/v1`. Al empezar, la colección guarda `runId` (marca de tiempo) y lo agrega a cada nombre de álbum, así se puede volver a ejecutar sobre una base que ya tiene datos.
 
-Ejecutar la colección en orden, con la base vacía o sin chocar con los nombres `CRUD`, `Colección` y `Vacío`. `T-11` va después de las pruebas de láminas del álbum A: si se borrara el álbum antes, `T-12` a `T-29` no tendrían datos. `T-24` y `T-27` piden elegir un archivo (`postman/pixel.png` y `postman/not-image.txt`). `T-28` pide un archivo de más de 5 MB, que no se versiona. `T-46` es una prueba de integración, no una petición HTTP.
+Ejecutar la colección en orden. `T-11` va después de las pruebas de láminas del álbum A: si se borrara el álbum antes, `T-12` a `T-29` no tendrían datos. `T-24` y `T-27` piden elegir un archivo (`postman/pixel.png` y `postman/not-image.txt`). `T-28` pide un archivo de más de 5 MB, que no se versiona. `T-46` es una prueba de integración, no una petición HTTP. `T-48` a `T-53` cubren el tope de láminas, el tope de cantidad, la suma del lote y los códigos 404, 405 y 415.
 
 ## Contrato común
 

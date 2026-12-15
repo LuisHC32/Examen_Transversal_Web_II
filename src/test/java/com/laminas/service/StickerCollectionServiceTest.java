@@ -134,6 +134,39 @@ class StickerCollectionServiceTest {
 	}
 
 	@Test
+	void batchRejectsTheItemThatWouldExceed999AndKeepsTheRest() {
+		BatchResultResponse result = service.addBatch(1L, new StickerBatchRequest(List.of(
+				new StickerBatchItem(1, "Tope", StickerType.NORMAL, 600),
+				new StickerBatchItem(1, null, null, 500),
+				new StickerBatchItem(2, null, null, 1))), "ana");
+
+		assertThat(result.created()).isEqualTo(2);
+		assertThat(result.updated()).isZero();
+		assertThat(result.rejected()).isEqualTo(1);
+		assertThat(result.rejections()).singleElement().satisfies(rejection -> {
+			assertThat(rejection.index()).isEqualTo(1);
+			assertThat(rejection.number()).isEqualTo(1);
+			assertThat(rejection.reason()).isEqualTo("La cantidad no puede superar 999");
+		});
+		assertThat(stored.get(1).getQuantity()).isEqualTo(600);
+		assertThat(stored.get(2).getQuantity()).isEqualTo(1);
+	}
+
+	@Test
+	void batchRejectsQuantitiesThatWouldOverflowTheInteger() {
+		BatchResultResponse result = service.addBatch(1L, new StickerBatchRequest(List.of(
+				new StickerBatchItem(1, null, null, 2_000_000_000),
+				new StickerBatchItem(1, null, null, 2_000_000_000))), "ana");
+
+		assertThat(result.created()).isZero();
+		assertThat(result.updated()).isZero();
+		assertThat(result.rejected()).isEqualTo(2);
+		assertThat(result.rejections()).allSatisfy(rejection -> assertThat(rejection.reason())
+				.isEqualTo("La cantidad no puede superar 999"));
+		assertThat(stored).doesNotContainKey(1);
+	}
+
+	@Test
 	void aFullyInvalidBatchDoesNotPersistAnything() {
 		BatchResultResponse result = service.addBatch(1L, new StickerBatchRequest(List.of(
 				new StickerBatchItem(null, "X", null, null),

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -72,6 +73,45 @@ class AlbumControllerTest {
 				.content("{\"name\":\"A\",\"releaseDate\":\"2020-01-01\",\"stickerType\":\"NOPE\",\"totalStickers\":1}"))
 				.andExpect(status().isBadRequest());
 		verify(albums, never()).create(any(), any());
+	}
+
+	@Test
+	void createRejectsATotalAbove10000() throws Exception {
+		mvc.perform(post("/api/v1/albums").contentType(MediaType.APPLICATION_JSON).content("""
+				{"name":"Mundial","releaseDate":"2020-01-01","stickerType":"MIXED","totalStickers":10001}
+				""")).andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.status").value(400))
+				.andExpect(jsonPath("$.message").value("Los datos enviados no son válidos"))
+				.andExpect(jsonPath("$.details[0]").value(org.hamcrest.Matchers.containsString("no puede superar 10000")));
+		verify(albums, never()).create(any(), any());
+	}
+
+	@Test
+	void anUnknownRouteIs404() throws Exception {
+		mvc.perform(get("/api/v1/ruta-inexistente"))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.status").value(404))
+				.andExpect(jsonPath("$.error").value("Not Found"))
+				.andExpect(jsonPath("$.message").value("No existe el recurso solicitado"))
+				.andExpect(jsonPath("$.path").value("/api/v1/ruta-inexistente"));
+	}
+
+	@Test
+	void anUnsupportedMethodIs405() throws Exception {
+		mvc.perform(patch("/api/v1/albums"))
+				.andExpect(status().isMethodNotAllowed())
+				.andExpect(jsonPath("$.status").value(405))
+				.andExpect(jsonPath("$.error").value("Method Not Allowed"))
+				.andExpect(jsonPath("$.message").value("El método HTTP no está permitido"));
+	}
+
+	@Test
+	void anUnsupportedContentTypeIs415() throws Exception {
+		mvc.perform(post("/api/v1/albums").contentType(MediaType.TEXT_PLAIN).content("hola"))
+				.andExpect(status().isUnsupportedMediaType())
+				.andExpect(jsonPath("$.status").value(415))
+				.andExpect(jsonPath("$.error").value("Unsupported Media Type"))
+				.andExpect(jsonPath("$.message").value("El tipo de contenido no está soportado"));
 	}
 
 	@Test

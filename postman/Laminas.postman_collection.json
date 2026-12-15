@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Laminas",
-    "description": "Matriz T-01 a T-47. Ejecutar en orden. T-11 va después de las láminas del álbum A. T-46 es la prueba de integración AuditRollbackIntegrationTest, no una petición. T-24 usa postman/pixel.png, T-27 usa postman/not-image.txt y T-28 exige un archivo local de más de 5 MB.",
+    "description": "Matriz T-01 a T-53. Ejecutar en orden. Los nombres de álbum llevan el sufijo de la variable runId, así la colección se puede repetir sobre una base con datos. T-11 va después de las láminas del álbum A. T-46 es la prueba de integración AuditRollbackIntegrationTest, no una petición. T-24 usa postman/pixel.png, T-27 usa postman/not-image.txt y T-28 exige un archivo local de más de 5 MB.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -40,6 +40,27 @@
     {
       "key": "systemAlbumId",
       "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "limitAlbumId",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get(\"runId\")) {",
+          "    pm.collectionVariables.set(\"runId\", Date.now().toString());",
+          "}"
+        ]
+      }
     }
   ],
   "item": [
@@ -60,7 +81,7 @@
         "url": "{{baseUrl}}/albums",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"CRUD\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+          "raw": "{\n  \"name\": \"CRUD {{runId}}\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
         }
       },
       "event": [
@@ -132,7 +153,7 @@
         "url": "{{baseUrl}}/albums",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Futuro\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2099-01-01\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+          "raw": "{\n  \"name\": \"Futuro {{runId}}\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2099-01-01\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
         }
       },
       "event": [
@@ -164,7 +185,7 @@
         "url": "{{baseUrl}}/albums",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"crud\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+          "raw": "{\n  \"name\": \"crud {{runId}}\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
         }
       },
       "event": [
@@ -213,7 +234,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"nombre\", function () { pm.expect(pm.response.json().name).to.eql(\"CRUD\"); });"
+              "pm.test(\"nombre\", function () { pm.expect(pm.response.json().name).to.eql(\"CRUD \" + pm.collectionVariables.get(\"runId\")); });"
             ]
           }
         }
@@ -386,7 +407,7 @@
         "url": "{{baseUrl}}/albums",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Tipo fijo\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"NORMAL\",\n  \"totalStickers\": 20\n}"
+          "raw": "{\n  \"name\": \"Tipo fijo {{runId}}\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"NORMAL\",\n  \"totalStickers\": 20\n}"
         }
       },
       "event": [
@@ -897,7 +918,7 @@
         "url": "{{baseUrl}}/albums/{{albumId}}",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"CRUD\",\n  \"description\": \"Actualizado\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+          "raw": "{\n  \"name\": \"CRUD {{runId}}\",\n  \"description\": \"Actualizado\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
         }
       },
       "event": [
@@ -930,7 +951,7 @@
         "url": "{{baseUrl}}/albums/{{albumId}}",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"CRUD\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 5\n}"
+          "raw": "{\n  \"name\": \"CRUD {{runId}}\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 5\n}"
         }
       },
       "event": [
@@ -962,7 +983,7 @@
         "url": "{{baseUrl}}/albums/{{albumId}}",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"CRUD\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"NORMAL\",\n  \"totalStickers\": 20\n}"
+          "raw": "{\n  \"name\": \"CRUD {{runId}}\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"NORMAL\",\n  \"totalStickers\": 20\n}"
         }
       },
       "event": [
@@ -1037,7 +1058,7 @@
         "url": "{{baseUrl}}/albums",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Sin actor\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 5\n}"
+          "raw": "{\n  \"name\": \"Sin actor {{runId}}\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 5\n}"
         }
       },
       "event": [
@@ -1176,7 +1197,7 @@
         "url": "{{baseUrl}}/albums",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Colección\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+          "raw": "{\n  \"name\": \"Colección {{runId}}\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
         }
       },
       "event": [
@@ -1370,7 +1391,7 @@
         "url": "{{baseUrl}}/albums",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Vacío\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+          "raw": "{\n  \"name\": \"Vacío {{runId}}\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
         }
       },
       "event": [
@@ -1607,7 +1628,7 @@
         "url": "{{baseUrl}}/albums",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Enum\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"DESCONOCIDO\",\n  \"totalStickers\": 20\n}"
+          "raw": "{\n  \"name\": \"Enum {{runId}}\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"DESCONOCIDO\",\n  \"totalStickers\": 20\n}"
         }
       },
       "event": [
@@ -1641,6 +1662,229 @@
               "    [\"timestamp\", \"status\", \"error\", \"message\", \"path\"].forEach(function (field) {",
               "        pm.expect(body).to.have.property(field);",
               "    });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-48 Total de láminas por encima de 10000",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Tope {{runId}}\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 10001\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"tope\", function () {",
+              "    var body = pm.response.json();",
+              "    pm.expect(body.status).to.eql(400);",
+              "    pm.expect(body.details.join(\" \")).to.include(\"10000\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Preparar álbum para límites",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Límites {{runId}}\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"limitAlbumId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-49 Cantidad por encima de 999",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{limitAlbumId}}/stickers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": 1,\n  \"name\": \"Tope\",\n  \"type\": \"NORMAL\",\n  \"quantity\": 1000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"tope\", function () {",
+              "    var body = pm.response.json();",
+              "    pm.expect(body.status).to.eql(400);",
+              "    pm.expect(body.details.join(\" \")).to.include(\"999\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-50 Lote cuya suma supera 999",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{limitAlbumId}}/stickers/batch",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stickers\": [\n    { \"number\": 1, \"name\": \"Tope\", \"type\": \"NORMAL\", \"quantity\": 600 },\n    { \"number\": 1, \"quantity\": 500 },\n    { \"number\": 2, \"quantity\": 1 }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"rechaza solo el que se pasa\", function () {",
+              "    var body = pm.response.json();",
+              "    pm.expect(body.created).to.eql(2);",
+              "    pm.expect(body.rejected).to.eql(1);",
+              "    pm.expect(body.rejections[0].index).to.eql(1);",
+              "    pm.expect(body.rejections[0].number).to.eql(1);",
+              "    pm.expect(body.rejections[0].reason).to.include(\"999\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-51 Ruta inexistente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/ruta-inexistente"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"forma\", function () {",
+              "    var body = pm.response.json();",
+              "    pm.expect(body.status).to.eql(404);",
+              "    pm.expect(body.error).to.eql(\"Not Found\");",
+              "    pm.expect(body.message).to.eql(\"No existe el recurso solicitado\");",
+              "    [\"timestamp\", \"status\", \"error\", \"message\", \"path\"].forEach(function (field) {",
+              "        pm.expect(body).to.have.property(field);",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-52 Método no permitido",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{baseUrl}}/albums"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"405\", function () { pm.response.to.have.status(405); });",
+              "pm.test(\"forma\", function () {",
+              "    var body = pm.response.json();",
+              "    pm.expect(body.status).to.eql(405);",
+              "    pm.expect(body.error).to.eql(\"Method Not Allowed\");",
+              "    pm.expect(body.message).to.eql(\"El método HTTP no está permitido\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-53 Content-Type no soportado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "hola",
+          "options": {
+            "raw": {
+              "language": "text"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"415\", function () { pm.response.to.have.status(415); });",
+              "pm.test(\"forma\", function () {",
+              "    var body = pm.response.json();",
+              "    pm.expect(body.status).to.eql(415);",
+              "    pm.expect(body.error).to.eql(\"Unsupported Media Type\");",
+              "    pm.expect(body.message).to.eql(\"El tipo de contenido no está soportado\");",
               "});"
             ]
           }
