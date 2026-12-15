@@ -1,0 +1,1651 @@
+{
+  "info": {
+    "name": "Laminas",
+    "description": "Matriz T-01 a T-47. Ejecutar en orden. T-11 va después de las láminas del álbum A. T-46 es la prueba de integración AuditRollbackIntegrationTest, no una petición. T-24 usa postman/pixel.png, T-27 usa postman/not-image.txt y T-28 exige un archivo local de más de 5 MB.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "albumId",
+      "value": ""
+    },
+    {
+      "key": "stickerId",
+      "value": ""
+    },
+    {
+      "key": "albumBId",
+      "value": ""
+    },
+    {
+      "key": "albumCId",
+      "value": ""
+    },
+    {
+      "key": "albumTypeId",
+      "value": ""
+    },
+    {
+      "key": "otherStickerId",
+      "value": ""
+    },
+    {
+      "key": "deleteStickerId",
+      "value": ""
+    },
+    {
+      "key": "systemAlbumId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "T-01 Crear álbum válido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"CRUD\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201\", function () { pm.response.to.have.status(201); });",
+              "var body = pm.response.json();",
+              "pm.collectionVariables.set(\"albumId\", body.id);",
+              "pm.test(\"id y fechas\", function () {",
+              "    pm.expect(body.id).to.be.a(\"number\");",
+              "    pm.expect(body.createdAt).to.be.a(\"string\");",
+              "    pm.expect(body.updatedAt).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-02 Crear con datos inválidos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \" \",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 0\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"details\", function () { pm.expect(pm.response.json().details.length).to.be.above(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-03 Fecha de lanzamiento futura",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Futuro\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2099-01-01\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-04 Nombre duplicado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"crud\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-05 Listar álbumes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/albums"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"lista\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-06 Consultar álbum existente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/albums/{{albumId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"nombre\", function () { pm.expect(pm.response.json().name).to.eql(\"CRUD\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-07 Consultar álbum inexistente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/albums/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-12 Crear lámina válida",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumId}}/stickers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": 10,\n  \"name\": \"Lámina 10\",\n  \"type\": \"SHINY\",\n  \"quantity\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201\", function () { pm.response.to.have.status(201); });",
+              "var body = pm.response.json();",
+              "pm.collectionVariables.set(\"stickerId\", body.id);",
+              "pm.test(\"cantidad\", function () { pm.expect(body.quantity).to.eql(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-13 Número fuera de rango",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumId}}/stickers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": 25,\n  \"name\": \"Lámina 10\",\n  \"type\": \"SHINY\",\n  \"quantity\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-14 Número duplicado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumId}}/stickers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": 10,\n  \"name\": \"Lámina 10\",\n  \"type\": \"SHINY\",\n  \"quantity\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-15 Cantidad negativa",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumId}}/stickers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": 11,\n  \"name\": \"Lámina 10\",\n  \"type\": \"SHINY\",\n  \"quantity\": -1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Preparar álbum de tipo fijo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Tipo fijo\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"NORMAL\",\n  \"totalStickers\": 20\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"albumTypeId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-16 Tipo incoherente con el álbum",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumTypeId}}/stickers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": 1,\n  \"name\": \"Especial\",\n  \"type\": \"SPECIAL\",\n  \"quantity\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-17 Álbum inexistente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/999999/stickers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": 10,\n  \"name\": \"Lámina 10\",\n  \"type\": \"SHINY\",\n  \"quantity\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-18 Listar láminas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/albums/{{albumId}}/stickers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "var body = pm.response.json();",
+              "pm.test(\"orden\", function () {",
+              "    var numbers = body.map(function (item) { return item.number; });",
+              "    pm.expect(numbers).to.eql(numbers.slice().sort(function (a, b) { return a - b; }));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-19 Consultar lámina existente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/stickers/{{stickerId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-20 Consultar lámina inexistente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/stickers/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-21 Actualizar lámina",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/stickers/{{stickerId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": 10,\n  \"name\": \"Lámina diez\",\n  \"type\": \"SHINY\",\n  \"quantity\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"nombre\", function () { pm.expect(pm.response.json().name).to.eql(\"Lámina diez\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear lámina 11 para el conflicto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumId}}/stickers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": 11,\n  \"name\": \"Otra\",\n  \"type\": \"NORMAL\",\n  \"quantity\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"otherStickerId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-22 Actualizar con número ya usado",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/stickers/{{otherStickerId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": 10,\n  \"name\": \"Otra\",\n  \"type\": \"NORMAL\",\n  \"quantity\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear lámina 12 para borrarla",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumId}}/stickers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": 12,\n  \"name\": \"Borrar\",\n  \"type\": \"NORMAL\",\n  \"quantity\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"deleteStickerId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-23 Eliminar lámina",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          }
+        ],
+        "url": "{{baseUrl}}/stickers/{{deleteStickerId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-23b Verificar lámina eliminada",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/stickers/{{deleteStickerId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-26 Descargar foto inexistente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/stickers/{{stickerId}}/photo"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-24 Subir foto PNG",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          }
+        ],
+        "url": "{{baseUrl}}/stickers/{{stickerId}}/photo",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "pixel.png",
+              "description": "Seleccionar postman/pixel.png"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"hasPhoto\", function () { pm.expect(pm.response.json().hasPhoto).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-25 Descargar la foto",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/stickers/{{stickerId}}/photo"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"imagen\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"image/\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-27 Subir un archivo que no es imagen",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          }
+        ],
+        "url": "{{baseUrl}}/stickers/{{stickerId}}/photo",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "not-image.txt",
+              "description": "Seleccionar postman/not-image.txt"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"415\", function () { pm.response.to.have.status(415); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-28 Subir una imagen de más de 5 MB",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          }
+        ],
+        "url": "{{baseUrl}}/stickers/{{stickerId}}/photo",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "description": "Adjuntar un JPG o PNG de más de 5 MB. No se versiona."
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"413\", function () { pm.response.to.have.status(413); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-29 Subir sin la parte file",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          }
+        ],
+        "url": "{{baseUrl}}/stickers/{{stickerId}}/photo",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "note",
+              "type": "text",
+              "value": "sin archivo"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-08 Actualizar álbum",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"CRUD\",\n  \"description\": \"Actualizado\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"descripcion\", function () { pm.expect(pm.response.json().description).to.eql(\"Actualizado\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-09 Reducir el total bajo el mayor número",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"CRUD\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 5\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-10 Cambiar a un tipo incompatible",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"CRUD\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"NORMAL\",\n  \"totalStickers\": 20\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-38 Auditoría de creación",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/audit-records?entityName=Album&entityId={{albumId}}&action=CREATE"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "var body = pm.response.json();",
+              "pm.test(\"alta\", function () {",
+              "    pm.expect(body.length).to.be.above(0);",
+              "    pm.expect(body[0].actor).to.eql(\"luis\");",
+              "    body[0].changes.forEach(function (change) { pm.expect(change.before).to.eql(null); });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-39 Auditoría de actualización",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/audit-records?entityName=Sticker&entityId={{stickerId}}&action=UPDATE"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"cambios\", function () {",
+              "    pm.expect(pm.response.json()[0].changes.length).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-44 Escritura sin header",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sin actor\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 5\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"systemAlbumId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-44b Actor system",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/audit-records?entityName=Album&entityId={{systemAlbumId}}&action=CREATE"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"system\", function () { pm.expect(pm.response.json()[0].actor).to.eql(\"system\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-11 Eliminar álbum",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-11b Verificar álbum eliminado",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/albums/{{albumId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-40 Auditoría de eliminación",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/audit-records?entityName=Album&entityId={{albumId}}&action=DELETE"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"baja\", function () {",
+              "    var album = pm.response.json()[0];",
+              "    album.changes.forEach(function (change) { pm.expect(change.after).to.eql(null); });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-40b Auditoría de láminas eliminadas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/audit-records?entityName=Sticker&entityId={{stickerId}}&action=DELETE"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"lámina\", function () { pm.expect(pm.response.json().length).to.be.above(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear álbum B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Colección\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"albumBId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-30 Lote inicial",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumBId}}/stickers/batch",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stickers\": [\n    {\n      \"number\": 1\n    },\n    {\n      \"number\": 2\n    },\n    {\n      \"number\": 2\n    },\n    {\n      \"number\": 3\n    },\n    {\n      \"number\": 3\n    },\n    {\n      \"number\": 3\n    },\n    {\n      \"number\": 4\n    },\n    {\n      \"number\": 5\n    },\n    {\n      \"number\": 5\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "var body = pm.response.json();",
+              "pm.test(\"conteos\", function () {",
+              "    pm.expect(body.created).to.eql(5);",
+              "    pm.expect(body.updated).to.eql(0);",
+              "    pm.expect(body.rejected).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-31 Segundo lote con rechazos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumBId}}/stickers/batch",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stickers\": [\n    {\n      \"number\": 3\n    },\n    {\n      \"number\": 6\n    },\n    {\n      \"number\": 25\n    },\n    {\n      \"number\": 0\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "var body = pm.response.json();",
+              "pm.test(\"conteos\", function () {",
+              "    pm.expect(body.created).to.eql(1);",
+              "    pm.expect(body.updated).to.eql(1);",
+              "    pm.expect(body.rejected).to.eql(2);",
+              "    pm.expect(body.rejections.length).to.eql(2);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-32 Lote vacío",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/{{albumBId}}/stickers/batch",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stickers\": []\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-33 Lote en álbum inexistente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums/999999/stickers/batch",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stickers\": [\n    {\n      \"number\": 1\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-34 Faltantes del álbum B",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/albums/{{albumBId}}/stickers/missing"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"14 faltantes\", function () { pm.expect(pm.response.json().missingCount).to.eql(14); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear álbum C",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Vacío\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"MIXED\",\n  \"totalStickers\": 20\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"albumCId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-35 Faltantes de álbum inexistente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/albums/999999/stickers/missing"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-35b Faltantes del álbum vacío",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/albums/{{albumCId}}/stickers/missing"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"20\", function () { pm.expect(pm.response.json().missingCount).to.eql(20); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-36 Repetidas del álbum B",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/albums/{{albumBId}}/stickers/duplicates"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "var body = pm.response.json();",
+              "pm.test(\"totales\", function () {",
+              "    pm.expect(body.duplicateTypes).to.eql(3);",
+              "    pm.expect(body.totalDuplicates).to.eql(5);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-37 Repetidas del álbum vacío",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/albums/{{albumCId}}/stickers/duplicates"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "var body = pm.response.json();",
+              "pm.test(\"vacío\", function () {",
+              "    pm.expect(body.duplicates).to.eql([]);",
+              "    pm.expect(body.totalDuplicates).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-41 Auditoría del lote",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/audit-records?entityName=Sticker&action=UPDATE"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"cantidad\", function () {",
+              "    var match = pm.response.json().some(function (record) {",
+              "        return record.changes.some(function (change) {",
+              "            return change.field === \"quantity\" && change.before === 3 && change.after === 4;",
+              "        });",
+              "    });",
+              "    pm.expect(match).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-42 Filtro por fechas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/audit-records?from=2020-01-01T00:00:00Z&to=2099-01-01T00:00:00Z"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"lista\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-43 Filtro inválido",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/audit-records?action=XYZ"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-43b Rango invertido",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/audit-records?from=2026-12-02T00:00:00Z&to=2026-12-01T00:00:00Z"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-45 JSON mal formado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "{roto"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-45b Enum inválido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-User",
+            "value": "luis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/albums",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Enum\",\n  \"description\": \"Álbum de pruebas\",\n  \"coverImageUrl\": \"https://example.com/crud.png\",\n  \"releaseDate\": \"2024-01-15\",\n  \"stickerType\": \"DESCONOCIDO\",\n  \"totalStickers\": 20\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T-47 Formato de error",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/albums/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"forma\", function () {",
+              "    var body = pm.response.json();",
+              "    [\"timestamp\", \"status\", \"error\", \"message\", \"path\"].forEach(function (field) {",
+              "        pm.expect(body).to.have.property(field);",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
