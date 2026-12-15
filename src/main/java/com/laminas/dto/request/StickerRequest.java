@@ -1,6 +1,7 @@
 package com.laminas.dto.request;
 
 import com.laminas.entity.StickerType;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -21,5 +22,6 @@ public record StickerRequest(
 		@NotNull(message = "es obligatorio")
 		StickerType type,
 		@PositiveOrZero(message = "no puede ser negativa")
+		@Max(value = 999, message = "no puede superar 999")
 		Integer quantity) {
 }

@@ -115,7 +115,7 @@ No se agregan requisitos de disponibilidad, escalabilidad, rendimiento empresari
 | **RN-003** | El total de láminas del álbum debe ser mayor que 0 y no puede superar 10.000. Por encima de ese tope, el listado de faltantes recorrería números suficientes para agotar la memoria. |
 | **RN-004** | El número de una lámina debe estar entre 1 y el total de láminas de su álbum. |
 | **RN-005** | No pueden existir dos láminas con el mismo número en el mismo álbum. |
-| **RN-006** | La cantidad de una lámina no puede ser negativa; una lámina con cantidad 0 está registrada pero cuenta como faltante. |
+| **RN-006** | La cantidad de una lámina no puede ser negativa ni superar 999. Una lámina con cantidad 0 está registrada pero cuenta como faltante. |
 | **RN-007** | Si el tipo del álbum no es `MIXED`, el tipo de cada lámina debe ser el mismo del álbum. |
 | **RN-008** | No se puede reducir el total de láminas de un álbum por debajo del mayor número de lámina ya registrado. |
 | **RN-009** | No se puede cambiar el tipo de un álbum a uno distinto de `MIXED` si tiene láminas de otro tipo. |
@@ -126,7 +126,7 @@ No se agregan requisitos de disponibilidad, escalabilidad, rendimiento empresari
 | ID | Regla |
 |---|---|
 | **RN-011** | Carga por lote: cada elemento se valida por separado. Los válidos se aplican en una sola transacción; los inválidos se devuelven como rechazados con su motivo y no impiden aplicar los válidos. |
-| **RN-012** | Carga por lote: si la lámina ya existe en el álbum, su cantidad aumenta en la cantidad del elemento (por defecto 1); si no existe, se crea. Un número repetido dentro del mismo lote se aplica en orden. |
+| **RN-012** | Carga por lote: si la lámina ya existe en el álbum, su cantidad aumenta en la cantidad del elemento (por defecto 1); si no existe, se crea. Un número repetido dentro del mismo lote se aplica en orden. Si la suma superaría 999, o desbordaría el entero, ese elemento se rechaza con motivo y no se aplica; el resto del lote sí. |
 | **RN-013** | Una lámina es **faltante** si su número entre 1 y el total del álbum no tiene registro o su cantidad es 0. |
 | **RN-014** | Una lámina es **repetida** si su cantidad es mayor que 1. La cantidad de repetidas es `quantity − 1`. |
 | **RN-015** | La foto de una lámina es opcional, debe ser JPG o PNG y no puede superar 5 MB. Subir una nueva reemplaza la anterior. |

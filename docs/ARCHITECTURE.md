@@ -142,7 +142,7 @@ Notas del modelo:
 
 - `Album.stickerType` describe el tipo de las láminas del álbum; `MIXED` permite láminas de cualquier tipo. `Sticker.type` nunca es `MIXED` (RN-007).
 - `Album.coverImageUrl` es la «imagen» del álbum, guardada como URL o ruta de texto; no se sube archivo para el álbum porque el enunciado pide foto solo por lámina.
-- `Sticker.quantity` cuenta las copias del coleccionista implícito (RN-006). Valor 0: registrada pero faltante.
+- `Sticker.quantity` cuenta las copias del coleccionista implícito (RN-006). Vale de 0 a 999. Valor 0: registrada pero faltante. Por encima de 999 la solicitud es `400`; en un lote, el elemento que lo superaría se rechaza.
 - `Sticker.photoFileName` guarda solo el nombre del archivo; la carpeta viene de `app.uploads.dir`. La API nunca expone rutas del servidor.
 - `createdAt` y `updatedAt` se llenan con auditoría de Spring Data JPA (`@CreatedDate`, `@LastModifiedDate`). No se confunde con `AuditRecord`, que es el historial de cambios por operación.
 - Las columnas físicas siguen la convención de nombres de Spring (`snake_case`), por ejemplo `album_id`.
@@ -277,9 +277,9 @@ Filtros opcionales (query params): `entityName` (`Album` o `Sticker`), `entityId
 | DTO | Campos | Validación (Jakarta) |
 |---|---|---|
 | `AlbumRequest` (POST y PUT) | `name`, `description`, `coverImageUrl`, `releaseDate`, `stickerType`, `totalStickers`. | `name` `@NotBlank` `@Size(max=150)`; `description` `@Size(max=500)`; `coverImageUrl` `@Size(max=255)`; `releaseDate` `@NotNull` `@PastOrPresent`; `stickerType` `@NotNull`; `totalStickers` `@NotNull` `@Positive` `@Max(10000)` (RN-003). |
-| `StickerRequest` (POST y PUT) | `number`, `name`, `type`, `quantity`. | `number` `@NotNull` `@Positive`; `name` `@NotBlank` `@Size(max=150)`; `type` `@NotNull`; `quantity` opcional, `@PositiveOrZero` (por defecto 0 en POST; en PUT, si falta, se mantiene el valor actual). |
+| `StickerRequest` (POST y PUT) | `number`, `name`, `type`, `quantity`. | `number` `@NotNull` `@Positive`; `name` `@NotBlank` `@Size(max=150)`; `type` `@NotNull`; `quantity` opcional, `@PositiveOrZero` `@Max(999)` (por defecto 0 en POST; en PUT, si falta, se mantiene el valor actual). |
 | `StickerBatchRequest` | `stickers`: lista de `StickerBatchItem`. | `@NotEmpty` y `@Size(max=500)`. |
-| `StickerBatchItem` | `number`, `name` (opcional), `type` (opcional), `quantity` (opcional, por defecto 1). | Sin anotaciones de campo: cada elemento se valida en el service para poder rechazarlo con motivo (RN-011). |
+| `StickerBatchItem` | `number`, `name` (opcional), `type` (opcional), `quantity` (opcional, por defecto 1). | `quantity` declara `@Max(999)`. La lista no se valida en cascada: el service rechaza solo el elemento que se pasa de 999, también cuando la suma de varios elementos lo supera (RN-011, RN-012). |
 
 **Salida**
 
@@ -421,7 +421,7 @@ Error `400` de validación:
 | Situación | Código |
 |---|---:|
 | Solicitud válida | `200 OK`, `201 Created` o `204 No Content`, según la operación. |
-| JSON mal formado, tipo o enum inválido, campo obligatorio ausente, fecha futura, número fuera de rango, cantidad negativa, tipo de lámina incoherente con el álbum, parte `file` ausente, filtro inválido | `400 Bad Request`. |
+| JSON mal formado, tipo o enum inválido, campo obligatorio ausente, fecha futura, número fuera de rango, cantidad negativa o mayor que 999, total de láminas mayor que 10.000, tipo de lámina incoherente con el álbum, parte `file` ausente, filtro inválido | `400 Bad Request`. |
 | Álbum, lámina, foto o auditoría de un recurso inexistente | `404 Not Found`. |
 | Nombre de álbum duplicado, número de lámina duplicado en el álbum, reducir `totalStickers` por debajo del mayor número, cambiar el tipo del álbum con láminas incompatibles, restricción de base de datos | `409 Conflict`. |
 | Foto mayor a 5 MB | `413 Payload Too Large`. |
@@ -436,7 +436,7 @@ Criterio: `400` cuando los datos son inválidos por sí mismos o frente a los pa
 
 1. Busca el álbum (`404` si no existe) y carga en una sola consulta las láminas existentes de los números recibidos.
 2. Recorre la lista en orden. Para cada elemento valida: número presente y dentro de 1..`totalStickers`, cantidad ≥ 1 si viene, nombre ≤ 150 caracteres, tipo coherente con el álbum. Si falla, lo agrega a `rejections` con su índice, número y motivo.
-3. Si la lámina existe (o se creó antes en el mismo lote), suma la cantidad; si no, la crea con nombre por defecto `Lámina {número}` y tipo por defecto igual al del álbum (o `NORMAL` si el álbum es `MIXED`).
+3. Si la lámina existe (o se creó antes en el mismo lote), suma la cantidad con `Math.addExact`; si no, la crea con nombre por defecto `Lámina {número}` y tipo por defecto igual al del álbum (o `NORMAL` si el álbum es `MIXED`). Si la suma supera 999 o desborda el entero, ese elemento se rechaza con motivo y no se modifica la cantidad (RN-006, RN-012). El resto del lote sigue.
 4. Guarda los cambios y registra un `AuditRecord` por lámina creada (`CREATE`) o modificada (`UPDATE`, con `quantity` antes y después) en la misma transacción. Una lámina tocada varias veces en un lote genera un solo registro con el estado inicial y final.
 5. Devuelve el resumen. Si ocurre una excepción de persistencia, toda la transacción se revierte.
 

@@ -28,6 +28,7 @@ import com.laminas.entity.Album;
 import com.laminas.entity.AlbumStickerType;
 import com.laminas.entity.Sticker;
 import com.laminas.entity.StickerType;
+import com.laminas.exception.BusinessRuleException;
 import com.laminas.exception.NotFoundException;
 import com.laminas.repository.AlbumRepository;
 import com.laminas.repository.StickerRepository;
@@ -38,6 +39,9 @@ import com.laminas.repository.StickerRepository;
  */
 @Service
 public class StickerCollectionService {
+
+	/** Máximo de copias de una misma lámina, también tras sumar un lote. */
+	static final int MAX_QUANTITY = 999;
 
 	private final AlbumRepository albums;
 	private final StickerRepository stickers;
@@ -80,12 +84,20 @@ public class StickerCollectionService {
 			}
 			int added = item.quantity() == null ? 1 : item.quantity();
 			Sticker sticker = byNumber.get(item.number());
+			int next;
+			try {
+				next = increasedQuantity(sticker == null ? 0 : sticker.getQuantity(), added);
+			}
+			catch (BusinessRuleException ex) {
+				rejections.add(new BatchRejectionResponse(index, item.number(), ex.getMessage()));
+				continue;
+			}
 			if (sticker == null) {
 				sticker = new Sticker();
 				sticker.setNumber(item.number());
 				sticker.setName(defaultName(item));
 				sticker.setType(defaultType(album, item));
-				sticker.setQuantity(added);
+				sticker.setQuantity(next);
 				album.addSticker(sticker);
 				byNumber.put(item.number(), sticker);
 				created.add(item.number());
@@ -94,7 +106,7 @@ public class StickerCollectionService {
 				if (preexisting.contains(item.number()) && !quantityBefore.containsKey(item.number())) {
 					quantityBefore.put(item.number(), sticker.getQuantity());
 				}
-				sticker.setQuantity(sticker.getQuantity() + added);
+				sticker.setQuantity(next);
 				if (preexisting.contains(item.number())) {
 					updated.add(item.number());
 				}
@@ -159,6 +171,24 @@ public class StickerCollectionService {
 
 	private Album load(Long albumId) {
 		return albums.findById(albumId).orElseThrow(() -> new NotFoundException("No existe el álbum " + albumId));
+	}
+
+	/**
+	 * Suma sin envolver el entero a negativo y rechaza un total mayor que 999.
+	 * La excepción la captura el lote para devolver ese elemento como rechazado.
+	 */
+	private static int increasedQuantity(int current, int added) {
+		int sum;
+		try {
+			sum = Math.addExact(current, added);
+		}
+		catch (ArithmeticException ex) {
+			throw new BusinessRuleException("La cantidad no puede superar 999");
+		}
+		if (sum > MAX_QUANTITY) {
+			throw new BusinessRuleException("La cantidad no puede superar 999");
+		}
+		return sum;
 	}
 
 	private static String invalidReason(Album album, StickerBatchItem item) {

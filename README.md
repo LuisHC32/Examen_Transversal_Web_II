@@ -85,7 +85,7 @@ Error uniforme:
 | Situación | Código |
 |---|---:|
 | Operación válida | 200, 201 o 204 |
-| Dato inválido, JSON mal formado, enum inválido, número fuera de rango, cantidad negativa, tipo incoherente, parte `file` ausente, filtro inválido | 400 |
+| Dato inválido, JSON mal formado, enum inválido, número fuera de rango, cantidad negativa o mayor que 999, total de láminas mayor que 10.000, tipo incoherente, parte `file` ausente, filtro inválido | 400 |
 | Álbum, lámina o foto inexistente | 404 |
 | Nombre de álbum repetido, número de lámina repetido, total por debajo del mayor número, tipo de álbum incompatible | 409 |
 | Foto de más de 5 MB | 413 |
@@ -148,7 +148,7 @@ Crea una lámina. `201`.
 }
 ```
 
-`number` entre 1 y el total del álbum, único en ese álbum. `name` obligatorio, hasta 150. `type`: `NORMAL`, `SHINY` o `SPECIAL`. Si el álbum no es `MIXED`, el tipo debe coincidir (`400`). `quantity` opcional, por defecto 0, y no puede ser negativa. Cantidad 0 deja la lámina registrada y faltante. `404` si el álbum no existe. `409` si el número ya existe.
+`number` entre 1 y el total del álbum, único en ese álbum. `name` obligatorio, hasta 150. `type`: `NORMAL`, `SHINY` o `SPECIAL`. Si el álbum no es `MIXED`, el tipo debe coincidir (`400`). `quantity` opcional, por defecto 0, no puede ser negativa y no puede superar 999 (`400`). Cantidad 0 deja la lámina registrada y faltante. `404` si el álbum no existe. `409` si el número ya existe.
 
 Respuesta: `id`, `albumId`, `number`, `name`, `type`, `quantity`, `hasPhoto`, `photoUrl`, `createdAt`, `updatedAt`. `photoUrl` es `/api/v1/stickers/{id}/photo` o `null`. Nunca es una ruta del disco.
 
@@ -193,7 +193,7 @@ Mismo cuerpo que el alta. Si `quantity` no viene, se conserva la actual. Valen l
 }
 ```
 
-La lista es obligatoria, no vacía y de hasta 500 elementos. Cada elemento se valida solo. Los válidos se aplican en una transacción; los inválidos vuelven en `rejections` y no frenan al resto. Si el número ya existe, se suma la cantidad (por defecto 1). Si no existe, se crea con nombre `Lámina {número}` y el tipo del álbum, o `NORMAL` si el álbum es `MIXED`. Un número repetido dentro del lote se aplica en orden. Una lámina creada en el lote cuenta solo como creada aunque vuelva a aparecer. Cada lámina creada o modificada deja un único registro de auditoría, del estado inicial al final.
+La lista es obligatoria, no vacía y de hasta 500 elementos. Cada elemento se valida solo. Los válidos se aplican en una transacción; los inválidos vuelven en `rejections` y no frenan al resto. Si el número ya existe, se suma la cantidad (por defecto 1). Si no existe, se crea con nombre `Lámina {número}` y el tipo del álbum, o `NORMAL` si el álbum es `MIXED`. Un número repetido dentro del lote se aplica en orden. La cantidad de una lámina no puede superar 999: si un elemento, solo o sumado a lo ya acumulado, se pasa de 999, ese elemento se rechaza y los demás se aplican. Una lámina creada en el lote cuenta solo como creada aunque vuelva a aparecer. Cada lámina creada o modificada deja un único registro de auditoría, del estado inicial al final.
 
 `200`:
 
