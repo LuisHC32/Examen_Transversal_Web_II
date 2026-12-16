@@ -6,7 +6,7 @@
 - **Tipo:** Proyecto Final de Desarrollo Web II.
 - **Propósito:** gestionar álbumes de láminas y las láminas que reúne un coleccionista, con listados de láminas faltantes y repetidas, validaciones, auditoría de cambios, documentación de la API y pruebas.
 - **Producto:** API REST demostrable mediante Postman, sin frontend ni vistas web.
-- **Línea base prevista:** Spring Boot `4.0.10`, Java `21` y Maven, igual que el proyecto anterior (PractiGest). El proyecto aún no existe: se genera con Spring Initializr en la Etapa 1.
+- **Línea base implementada:** Spring Boot `4.0.10`, Java `21` y Maven, igual que el proyecto anterior (PractiGest). El proyecto se generó con Spring Initializr en la Etapa 1 y se completó conforme a las etapas de este documento.
 - **Nombres técnicos:** base de datos `laminas`, paquete raíz `com.laminas`, clase de arranque `LaminasApplication`.
 
 ## 2. Contexto y problemática

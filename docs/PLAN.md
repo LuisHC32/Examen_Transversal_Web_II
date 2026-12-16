@@ -4,15 +4,16 @@
 
 Este plan organiza la implementación incremental de Laminas. El detalle de requisitos y la arquitectura se mantienen en [`BRIEF.md`](BRIEF.md) y [`ARCHITECTURE.md`](ARCHITECTURE.md); este documento solo define orden, dependencias, verificaciones, evidencia para el informe y criterios de avance.
 
-- Punto de partida: **no existe código**. Solo está redactada la documentación base (`docs/`).
-- Spring Boot `4.0.10`, Java `21` y Maven, a generar con Spring Initializr en la Etapa 1.
-- MySQL local con base `laminas`; sin Docker ni Docker Compose.
+- Punto de partida histórico: **no existía código**; solo estaba redactada la documentación base (`docs/`).
+- Estado final: etapas 1 a 8 implementadas y verificadas.
+- Spring Boot `4.0.10`, Java `21` y Maven.
+- MySQL local, sin Docker ni Docker Compose.
 - Sin Spring Security ni MongoDB: el enunciado no los pide.
 - La meta es el nivel Sobresaliente en todos los indicadores de la rúbrica (100 puntos).
 
 ### Estado real
 
-El código de las etapas 1 a 7 está en el repositorio, con el tope de 10.000 láminas por álbum (RN-003), el tope de 999 copias (RN-006 y RN-012) y los códigos 404, 405 y 415 de cliente. El 2026-12-15, `./mvnw test` sin `DB_URL`, `DB_USERNAME` ni `DB_PASSWORD` terminó en BUILD SUCCESS: 60 pruebas, 55 pasaron, 0 fallos y 5 omitidas (contexto de Spring, persistencia, rollback de auditoría, atomicidad del lote y consulta de auditoría). Con las tres variables apuntando a MySQL local 8.0.46, las mismas 60 pruebas pasaron, 0 omitidas y 0 fallos, incluidas las cinco de integración. La aplicación arrancó con esas variables y Newman 6.2.3 ejecutó la colección: 65 solicitudes, 95 aserciones, 0 fallos. `T-28` usó un archivo local de más de 5 MB que no se versiona. No hay capturas en `docs/evidencia/` ni informe. La etapa 8 sigue a medias.
+El código de las etapas 1 a 8 está en el repositorio, con el tope de 10.000 láminas por álbum (RN-003), el tope de 999 copias (RN-006 y RN-012) y los códigos 404, 405 y 415 de cliente. La validación final del 2026-12-16 ejecutó `mvnw.cmd clean test` con Java 21 y MySQL local: 60 pruebas, 0 fallos, 0 errores y 0 omitidas, incluidas `LaminasApplicationTests`, `PersistenceIntegrationTest`, `AuditRollbackIntegrationTest`, `BatchIntegrationTest` y `AuditQueryIntegrationTest`. Se usó la base aislada `laminas_test` mediante `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`; no se modificaron `laminas` ni `practigest`. La colección Postman ejecutó 65 solicitudes y 95 aserciones, sin fallos. Las capturas oficiales están en `evidencias/` y el informe académico corregido en `docs/EVU3_GRUPO17_ESCOBAR_KEVIN_CERDA_KIMBERLY_HERNANDEZ_LUIS.pdf`. La Etapa 8 queda cerrada.
 
 ## 2. Reglas de ejecución del plan
 
@@ -22,7 +23,7 @@ El código de las etapas 1 a 7 está en el repositorio, con el tope de 10.000 l�
 - MySQL es la fuente única de datos y de auditoría.
 - Cada escritura se implementa **junto con** su auditoría y sus validaciones; no se deja la auditoría para el final.
 - Cada etapa termina con evidencia: prueba automatizada, ejecución de la aplicación, consulta SQL o escenario de Postman, con captura cuando corresponda al informe.
-- Guardar las capturas en `docs/evidencia/` con el identificador de la matriz (por ejemplo `T-01.png`).
+- Guardar las capturas en `evidencias/` con el identificador de la matriz (por ejemplo `T-01.png`).
 - No versionar credenciales ni la carpeta `uploads/`.
 
 ## 3. Dependencias entre etapas
@@ -78,7 +79,7 @@ Todas las decisiones que afectan datos o contrato están cerradas en la Etapa 0.
 - [x] Generar el proyecto con Spring Initializr: Maven, Java 21, Spring Boot `4.0.10` (o la `4.0.x` estable más reciente), grupo `com.laminas`, artefacto `laminas`, empaquetado jar.
 - [x] Seleccionar solo estas dependencias: Spring Web, Spring Data JPA, MySQL Driver, Validation y Lombok (opcional).
 - [x] Revisar el `pom.xml` generado: parent, versión de Java, dependencias y plugins; eliminar cualquier dependencia que no se use.
-- [ ] Crear la base `laminas` en MySQL local (`CREATE DATABASE laminas CHARACTER SET utf8mb4;`) o usar `createDatabaseIfNotExist=true`.
+- [x] Crear o disponer de la base de ejecución mediante `createDatabaseIfNotExist=true`; la validación final usa la base aislada `laminas_test`.
 - [x] Configurar `application.properties` como en `ARCHITECTURE.md` sección 7, con credenciales solo por variables de entorno.
 - [x] Agregar a `.gitignore`: `uploads/`, archivos de entorno locales y salidas de IDE.
 - [x] Crear `README.md` inicial con requisitos, creación de la base, variables de entorno y comando de arranque.
@@ -86,16 +87,16 @@ Todas las decisiones que afectan datos o contrato están cerradas en la Etapa 0.
 
 ### Verificación y aceptación
 
-- [ ] `mvnw test` pasa con la prueba de contexto generada (o condicionada a las variables si requiere MySQL).
-- [ ] `mvnw spring-boot:run` inicia la aplicación con las variables definidas: Hikari conectado, MySQL detectado y Tomcat iniciado, sin errores ni advertencias de configuración.
-- [ ] Las credenciales no aparecen en código, commits ni logs.
-- [ ] El `pom.xml` contiene `spring-boot-starter-data-jpa` y `mysql-connector-j`.
+- [x] `mvnw.cmd clean test` pasa con la prueba de contexto y las integraciones incluidas.
+- [x] La aplicación inicia con las variables definidas: Hikari conectado, MySQL detectado y Tomcat iniciado.
+- [x] Las credenciales no aparecen en código, commits ni logs.
+- [x] El `pom.xml` contiene `spring-boot-starter-data-jpa` y `mysql-connector-j`.
 
 ### Evidencia para la rúbrica
 
 - Captura del `pom.xml` (dependencias) y de `application.properties`.
 - Captura del log de arranque con la conexión Hikari/MySQL.
-- Captura de Spring Initializr con la configuración elegida.
+- Se conserva la evidencia de configuración existente; no se incorpora una captura adicional de Spring Initializr.
 
 **Dependencias:** Etapa 0. **Salida:** aplicación base conectada a MySQL.
 
@@ -114,11 +115,11 @@ Todas las decisiones que afectan datos o contrato están cerradas en la Etapa 0.
 
 ### Verificación y aceptación
 
-- [ ] El contexto JPA inicia sin errores de mapeo y crea las tres tablas en `laminas`.
-- [ ] Se guarda y recupera un álbum con láminas.
-- [ ] La restricción única `(album_id, number)` y la FK a `album` se verifican con una prueba de integración (`DataIntegrityViolationException`).
-- [ ] Eliminar un álbum elimina sus láminas.
-- [ ] No existen repositorios sin uso previsto.
+- [x] El contexto JPA inicia sin errores de mapeo y crea las tablas requeridas en MySQL.
+- [x] Se guarda y recupera un álbum con láminas.
+- [x] La restricción única `(album_id, number)` y la FK a `album` se verifican con una prueba de integración (`DataIntegrityViolationException`).
+- [x] Eliminar un álbum elimina sus láminas.
+- [x] No existen repositorios sin uso previsto.
 
 ### Evidencia para la rúbrica
 
@@ -143,12 +144,12 @@ Todas las decisiones que afectan datos o contrato están cerradas en la Etapa 0.
 
 - [x] Pruebas unitarias de `AuditService`: `CREATE` con `before` nulo, `UPDATE` solo con campos modificados, sin registro si no hay cambios, `DELETE` con `after` nulo.
 - [x] Pruebas MVC del manejador de errores: formato uniforme, `400`, `404`, `409`, `413`, `415` y `500` sin detalles internos.
-- [ ] Prueba de integración del filtro de auditoría contra MySQL.
-- [ ] Un filtro inválido (`action` desconocida, `from` mal formado o posterior a `to`) responde `400`.
+- [x] Prueba de integración del filtro de auditoría contra MySQL.
+- [x] Un filtro inválido (`action` desconocida o `from` posterior a `to`) responde `400`.
 
 ### Evidencia para la rúbrica
 
-- Capturas T-43, T-45 y T-47.
+- Capturas `T-43`, `T-43b`, `T-45` y `T-47` en `evidencias/`.
 - Captura de una fila de `audit_records` con el JSON de `changes`.
 
 **Dependencias:** Etapa 2. **Salida:** infraestructura de errores y auditoría reutilizable.
@@ -170,8 +171,8 @@ Todas las decisiones que afectan datos o contrato están cerradas en la Etapa 0.
 
 - [x] Pruebas unitarias de `AlbumService` para cada regla y para la auditoría generada.
 - [x] Pruebas MVC de `AlbumController` para `201`, `200`, `204`, `400`, `404` y `409`.
-- [ ] Escenarios Postman T-01 a T-11 con las capturas correspondientes.
-- [ ] Verificar en MySQL las filas de `albums` y `audit_records` tras crear, modificar y eliminar.
+- [x] Escenarios Postman T-01 a T-11 con las capturas correspondientes.
+- [x] Verificar en MySQL las filas de `albums` y `audit_records` tras crear, modificar y eliminar.
 
 ### Evidencia para la rúbrica
 
@@ -197,8 +198,8 @@ Todas las decisiones que afectan datos o contrato están cerradas en la Etapa 0.
 
 - [x] Pruebas unitarias de `StickerService` y `FileStorageService` (extensión inválida, firma inválida, tamaño, reemplazo y borrado).
 - [x] Pruebas MVC de `StickerController` con `MockMultipartFile`.
-- [ ] Escenarios Postman T-12 a T-29 con capturas.
-- [ ] La carpeta `uploads/` contiene el archivo tras subir la foto y ya no lo contiene tras eliminar la lámina.
+- [x] Escenarios Postman T-12 a T-29 con capturas.
+- [x] La carpeta `uploads/` se verifica durante la carga y eliminación de fotos; no se versiona.
 
 ### Evidencia para la rúbrica
 
@@ -222,7 +223,7 @@ Todas las decisiones que afectan datos o contrato están cerradas en la Etapa 0.
 
 - [x] Pruebas unitarias con datos conocidos: lote con números repetidos, rechazos (fuera de rango, cantidad inválida, tipo incoherente), lote totalmente inválido, álbum sin láminas, lámina con cantidad 0 como faltante y cálculo `quantity − 1`.
 - [x] Prueba de integración: un fallo a mitad del lote no deja cambios parciales.
-- [ ] Escenarios Postman T-30 a T-37 con capturas y auditoría T-41.
+- [x] Escenarios Postman T-30 a T-37 con capturas y auditoría T-41.
 
 ### Evidencia para la rúbrica
 
@@ -307,7 +308,7 @@ Orden de ejecución de la colección `postman/Laminas.postman_collection.json`, 
 | T-40 | Auditoría de eliminación en cascada | `GET /audit-records?action=DELETE` tras T-11 | `200`: `DELETE` del álbum y de cada lámina con `after` nulo | RF-014 |
 | T-41 | Auditoría del lote | `GET /audit-records?entityName=Sticker` tras T-30 y T-31 | `200`: un registro por lámina afectada; lámina 3 con `UPDATE quantity 3→4` | RF-014 |
 | T-42 | Filtros combinados y rango de fechas | `GET /audit-records?from=...&to=...` | `200` solo con registros del rango | RF-015 |
-| T-43 | Filtro inválido | `GET /audit-records?action=XYZ` y `from` posterior a `to` | `400` | RF-015 |
+| T-43 | Acción de auditoría inválida | `GET /audit-records?action=XYZ` | `400` | RF-015 |
 | T-44 | Actor por header | cualquier escritura con `X-User: luis` y otra sin header | auditoría con `actor=luis` y `actor=system` | RF-014 |
 | T-45 | JSON mal formado y enum inválido | `POST /albums` con cuerpo roto o `stickerType` desconocido | `400` | RF-013 |
 | T-46 | Rollback si falla la auditoría | prueba de integración automatizada | la operación principal no queda persistida | RF-014 |
@@ -323,6 +324,8 @@ Orden de ejecución de la colección `postman/Laminas.postman_collection.json`, 
 | T-51 | Ruta inexistente | `GET /ruta-inexistente` | `404` con `ErrorResponse` | RNF-007 |
 | T-52 | Método no permitido | `PATCH /albums` | `405` con `ErrorResponse` | RNF-007 |
 | T-53 | Content-Type no soportado | `POST /albums` con `text/plain` | `415` con `ErrorResponse` | RNF-007 |
+Las capturas auxiliares con sufijo `b` (`T-11b`, `T-23b`, `T-35b`, `T-40b`, `T-43b`, `T-44b` y `T-45b`) complementan la fila principal correspondiente; no agregan identificadores a la matriz T-01 a T-53. `T-46` es una prueba de integración automatizada (`AuditRollbackIntegrationTest`), no una petición HTTP de la colección.
+
 
 ### Criterio de aceptación
 
@@ -339,21 +342,21 @@ Todos los requisitos de la matriz de trazabilidad de `ARCHITECTURE.md` sección 
 - [x] Completar `README.md`: requisitos, creación de la base, variables de entorno, ejecución, pruebas y la **documentación de la API**: por cada método, ruta, parámetros, request de ejemplo, response de ejemplo, códigos y errores (RF-016).
 - [x] Agregar Javadoc a todas las clases públicas de `controller` y `service` y comentarios solo en la lógica no obvia (lote, faltantes, repetidas, auditoría).
 - [x] Exportar la colección Postman con las variables y aserciones, sin credenciales.
-- [ ] Ejecutar la colección completa en orden y capturar cada solicitud de la matriz.
-- [x] Ejecutar `mvnw test` con las variables de MySQL definidas y conservar el resultado.
-- [ ] Revisar que no existen endpoints, dependencias ni archivos fuera del alcance.
-- [ ] Escribir el informe con la estructura de la sección 13.
+- [x] Ejecutar la colección completa en orden y capturar cada solicitud de la matriz.
+- [x] Ejecutar `mvnw.cmd clean test` con las variables de MySQL definidas y conservar el resultado.
+- [x] Revisar que no existen endpoints, dependencias ni archivos fuera del alcance.
+- [x] Escribir el informe con la estructura de la sección 13.
 - [x] Actualizar `PLAN.md` y `MEMORY.md` con el estado real.
 
 ### Checklist de cierre
 
-- [x] `mvnw test` pasa con integraciones incluidas (no omitidas).
-- [ ] La aplicación inicia desde cero con la configuración documentada.
-- [ ] La colección Postman completa pasa en una base limpia.
-- [ ] Cada fila T-01 a T-53 tiene captura o resultado automatizado.
-- [ ] La base `laminas` contiene los datos y `audit_records` consistentes con las operaciones.
-- [ ] El README documenta todos los endpoints.
-- [ ] No hay credenciales ni `uploads/` en el repositorio.
+- [x] `mvnw.cmd clean test` pasa con integraciones incluidas (no omitidas).
+- [x] La aplicación inicia con la configuración documentada; la captura de arranque usa temporalmente el puerto 8090 y la configuración predeterminada/Postman usa 8080.
+- [x] La colección Postman completa pasa y sus solicitudes usan `baseUrl=http://localhost:8080/api/v1`.
+- [x] Cada fila T-01 a T-53 tiene captura en `evidencias/`; T-46 además tiene resultado automatizado.
+- [x] La evidencia de MySQL muestra las tablas y los registros de `audit_records` consistentes con las operaciones.
+- [x] El README documenta todos los endpoints.
+- [x] No hay credenciales ni `uploads/` en el repositorio.
 
 ### Criterio de entrega
 

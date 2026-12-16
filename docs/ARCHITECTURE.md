@@ -2,13 +2,13 @@
 
 ## 1. Propósito y decisiones base
 
-Este documento define la arquitectura objetivo de Laminas a partir de `docs/BRIEF.md`. Está orientado a un proyecto académico: prioriza KISS, aprendizaje, trazabilidad y cumplimiento de la rúbrica sobre capacidades empresariales.
+Este documento define la arquitectura implementada de Laminas a partir de `docs/BRIEF.md`. Está orientado a un proyecto académico: prioriza KISS, aprendizaje, trazabilidad y cumplimiento de la rúbrica sobre capacidades empresariales.
 
 La solución será una **aplicación monolítica por capas** que expone una API REST. MySQL será la única base de datos. No hay seguridad, roles, usuarios ni MongoDB porque el enunciado no los pide; quedan excluidos de forma explícita.
 
-### Línea base prevista
+### Línea base implementada
 
-- Spring Boot `4.0.10` como parent Maven y Java `21` (misma base que PractiGest; confirmar al generar con Spring Initializr).
+- Spring Boot `4.0.10` como parent Maven y Java `21`, verificados en el proyecto y en el entorno de ejecución.
 - Maven Wrapper y `pom.xml` generados por Spring Initializr.
 - Starters de Web, Data JPA y Validation, conector MySQL en alcance `runtime`, Lombok opcional y starters de prueba.
 - Todo el código de dominio, la API, la auditoría y las pruebas se implementan por etapas según `docs/PLAN.md`.
@@ -61,14 +61,14 @@ Ejemplo: crear una lámina.
 
 | Tecnología | Uso | Estado |
 |---|---|---|
-| Java `21` | Lenguaje y runtime objetivo. | A declarar en `pom.xml` (Etapa 1). |
-| Maven | Gestión del proyecto, dependencias y ciclo de construcción. | Generado por Initializr. |
+| Java `21` | Lenguaje y runtime objetivo. | Declarado en `pom.xml` y configurado permanentemente en el entorno. |
+| Maven | Gestión del proyecto, dependencias y ciclo de construcción. | Wrapper generado por Initializr y verificado. |
 | Spring Boot `4.0.10` | Arranque y composición de la aplicación. | Parent Maven. |
-| `spring-boot-starter-webmvc` | API REST, multipart y serialización HTTP (nombre según Initializr para Spring Web). | A declarar. |
-| `spring-boot-starter-data-jpa` | Repositorios y acceso al modelo relacional. | A declarar. |
+| `spring-boot-starter-webmvc` | API REST, multipart y serialización HTTP (nombre según Initializr para Spring Web). | Declarado en `pom.xml`. |
+| `spring-boot-starter-data-jpa` | Repositorios y acceso al modelo relacional. | Declarado en `pom.xml`. |
 | Hibernate | Implementación ORM de JPA. | Incluido por JPA. |
 | MySQL Connector/J | Conexión con MySQL. | `runtime`. |
-| `spring-boot-starter-validation` | Jakarta Bean Validation. | A declarar. |
+| `spring-boot-starter-validation` | Jakarta Bean Validation. | Declarado en `pom.xml`. |
 | Lombok | Reducción opcional de código repetitivo en entidades. | Opcional. |
 | Starters de prueba | JUnit 5, Mockito, MockMvc y pruebas JPA. | Los que genere Initializr. |
 | `spring-boot-maven-plugin` | Empaquetado y ejecución. | Sin versión propia. |
@@ -84,7 +84,7 @@ No se agregan dependencias de seguridad, MongoDB, Swagger/OpenAPI, mapeo (MapStr
 
 ## 5. Estructura de directorios y paquetes
 
-Estructura objetivo; la implementación se completa por etapas según `docs/PLAN.md`.
+Estructura implementada y documentada; el código de las etapas 1 a 8 se encuentra en el repositorio según `docs/PLAN.md`.
 
 ```text
 src/
@@ -515,15 +515,15 @@ Ejemplo de `changes` para una actualización:
 
 | Indicador (puntos) | Dónde se cumple | Evidencia en el informe |
 |---|---|---|
-| **Configuración y conexión BD — IL1 (20)** | Sección 4 (dependencias) y sección 7 (`application.properties`, variables de entorno). Etapa 1 del plan. | `pom.xml` con `spring-boot-starter-data-jpa` y `mysql-connector-j`; captura del arranque con Hikari y MySQL conectados; captura de las tablas creadas en `laminas`. |
-| **Modelo de datos y API REST de álbumes — IL3 (25)** | Sección 6 (entidades, relaciones, restricciones), sección 7 (conexión por archivo de propiedades) y secciones 8.1 y 8.2 (CRUD). Etapas 2, 4 y 5. | Diagrama ER; capturas Postman T-01 a T-29; consulta SQL de tablas y claves. |
-| **Funcionalidades especiales de láminas — IL4 (25)** | Sección 9 (lote, faltantes, repetidas), sección 5 (capas separadas) y repositorios del capítulo 7. Etapa 6. | Capturas T-30 a T-37; fragmentos de `StickerCollectionService` y `StickerRepository` que muestran la separación servicio/repositorio. |
-| **Validaciones de integridad y auditoría — IL2 (20)** | Secciones 10, 11 y 12 (validaciones en DTO, service y MySQL; auditoría con `changes` JSON; transacciones; excepciones uniformes). Etapas 3 a 6. | Capturas de casos 400/404/409 (T-02 a T-04, T-09, T-10, T-13 a T-17, T-22); auditoría T-38 a T-47; prueba de rollback T-46; filas de `audit_records` en MySQL. |
-| **Calidad del informe y documentación del código (10)** | `README.md` con la API, Javadoc en controllers y services, estructura de informe de `docs/PLAN.md` sección 13. Etapa 8. | Informe con una captura por prueba; README; muestra de Javadoc. |
+| **Configuración y conexión BD — IL1 (20)** | Sección 4 (dependencias) y sección 7 (`application.properties`, variables de entorno). Etapa 1 del plan. | `pom.xml` con `spring-boot-starter-data-jpa` y `mysql-connector-j`; captura del arranque con Hikari y MySQL conectados; captura de las tablas creadas en MySQL, disponibles en `evidencias/`. |
+| **Modelo de datos y API REST de álbumes — IL3 (25)** | Sección 6 (entidades, relaciones, restricciones), sección 7 (conexión por archivo de propiedades) y secciones 8.1 y 8.2 (CRUD). Etapas 2, 4 y 5. | Diagrama ER; capturas Postman T-01 a T-29 en `evidencias/`; consulta SQL de tablas y claves. |
+| **Funcionalidades especiales de láminas — IL4 (25)** | Sección 9 (lote, faltantes, repetidas), sección 5 (capas separadas) y repositorios del capítulo 7. Etapa 6. | Capturas T-30 a T-37 en `evidencias/`; fragmentos de `StickerCollectionService` y `StickerRepository` que muestran la separación servicio/repositorio. |
+| **Validaciones de integridad y auditoría — IL2 (20)** | Secciones 10, 11 y 12 (validaciones en DTO, service y MySQL; auditoría con `changes` JSON; transacciones; excepciones uniformes). Etapas 3 a 6. | Capturas de casos 400/404/409 (T-02 a T-04, T-09, T-10, T-13 a T-17, T-22); auditoría T-38 a T-47 en `evidencias/`; prueba de rollback T-46; filas de `audit_records` en MySQL. |
+| **Calidad del informe y documentación del código (10)** | `README.md` con la API, Javadoc en controllers y services, estructura de informe de `docs/PLAN.md` sección 13. Etapa 8. | Informe académico corregido; capturas en `evidencias/`; README; muestra de Javadoc. |
 
 ## 15. Matriz de trazabilidad requisito–endpoint–prueba
 
-Los identificadores `T-xx` están definidos en la matriz de pruebas de `docs/PLAN.md` y son propuestas para la implementación y Postman; no representan pruebas existentes todavía.
+Los identificadores `T-xx` de la matriz final están definidos en `docs/PLAN.md` y se corresponden con la colección Postman y las capturas de `evidencias/`. Cada ID T-01 a T-53 tiene al menos una captura; las capturas con sufijo `b` son comprobaciones auxiliares. `T-46` se cubre mediante `AuditRollbackIntegrationTest` y no es una petición HTTP.
 
 | Requisito | Endpoint/operación | Regla relacionada | Pruebas |
 |---|---|---|---|
